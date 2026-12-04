@@ -1,0 +1,11 @@
+/node_modules/
+/dist/
+/installers/
+/.cache/
+/src-tauri/target/
+/src-tauri/gen/
+/src-tauri/binaries/
+/src-tauri/notices/
+.env
+.env.*
+.DS_Store
