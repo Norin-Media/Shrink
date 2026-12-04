@@ -59,6 +59,11 @@ async fn compress(
 }
 
 #[tauri::command]
+fn open_webbproffs() -> Result<(), String> {
+    tauri_plugin_opener::open_url("https://webbproffs.se", None::<&str>).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn reveal(path: PathBuf) -> Result<(), String> {
     tauri_plugin_opener::reveal_item_in_dir(path).map_err(|e| e.to_string())
 }
@@ -77,7 +82,7 @@ fn main() {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![compress, reveal])
+        .invoke_handler(tauri::generate_handler![compress, reveal, open_webbproffs])
         .build(tauri::generate_context!())
         .expect("failed to start Shrink")
         .run(|app, event| {

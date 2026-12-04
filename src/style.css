@@ -18,3 +18,4 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;ba
 .destination{display:flex;align-items:center;gap:6px;min-width:0}.destination>span{white-space:nowrap}.destination svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 .folder{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2e4165;font-weight:550;padding:5px 2px}.reset{font-size:18px;line-height:1}
 .language{flex:none;position:relative;display:flex;gap:5px;align-items:center;border-radius:4px;padding:6px}.language:hover{background:#f3f5f8}.language svg{width:20px;height:12px;border-radius:1px}.language select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.footer-actions { display: flex; flex: none; align-items: center; gap: 6px; }

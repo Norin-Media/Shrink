@@ -1,6 +1,7 @@
 export type Language = 'en' | 'sv' | 'de'
 export const names = { en: 'English', sv: 'Svenska', de: 'Deutsch' }
 const en = {
+  about: 'About Shrink', description: 'Compress videos for the web. Your videos stay on this device.',
   drop: 'Drop videos or browse', add: 'Add more videos', ready: 'Drop to compress', language: 'Language',
   saveTo: 'Save to', same: 'Same folder as the video', choose: 'Choose output folder', reset: 'Use the video’s folder',
   videos: 'Video files', all: 'All files', waiting: 'Queued', encoding: 'Compressing', verifying: 'Checking video',
@@ -10,6 +11,7 @@ const en = {
   save: 'Could not save the file', busy: 'Another video is being processed', cancelled: 'Cancelled', close: 'Dismiss'
 }
 const sv: typeof en = {
+  about: 'Om Shrink', description: 'Komprimera videor för webben. Dina videor stannar på den här enheten.',
   drop: 'Släpp videor här eller välj filer', add: 'Lägg till fler videor', ready: 'Släpp för att komprimera', language: 'Språk',
   saveTo: 'Spara i', same: 'Samma mapp som videon', choose: 'Välj mapp för färdiga videor', reset: 'Använd videons mapp',
   videos: 'Videofiler', all: 'Alla filer', waiting: 'I kö', encoding: 'Komprimerar', verifying: 'Kontrollerar videon',
@@ -19,6 +21,7 @@ const sv: typeof en = {
   save: 'Det gick inte att spara filen', busy: 'En annan video bearbetas', cancelled: 'Avbruten', close: 'Stäng'
 }
 const de: typeof en = {
+  about: 'Über Shrink', description: 'Videos fürs Web komprimieren. Deine Videos bleiben auf diesem Gerät.',
   drop: 'Videos hier ablegen oder auswählen', add: 'Weitere Videos hinzufügen', ready: 'Zum Komprimieren loslassen', language: 'Sprache',
   saveTo: 'Speichern in', same: 'Im Ordner des Videos', choose: 'Zielordner auswählen', reset: 'Ordner des Videos verwenden',
   videos: 'Videodateien', all: 'Alle Dateien', waiting: 'In der Warteschlange', encoding: 'Wird komprimiert', verifying: 'Video wird geprüft',

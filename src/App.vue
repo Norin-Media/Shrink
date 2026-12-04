@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { open } from '@tauri-apps/plugin-dialog'
+import InfoPanel from './InfoPanel.vue'
 import { messages, names, type Language, type Message } from './language'
 
 function read(key: string) { try { return localStorage.getItem('shrink.' + key) } catch { return null } }
@@ -112,14 +113,17 @@ onUnmounted(() => unlisten?.())
       <button class="folder" :title="folder || t.choose" @click="chooseFolder">{{ folder ? basename(folder) : t.same }} <span>⌄</span></button>
       <button v-if="folder" class="reset" :aria-label="t.reset" :title="t.reset" @click="folder = ''">×</button>
     </div>
-    <label class="language" :title="t.language + ' · ' + names[language]">
-      <svg aria-hidden="true" viewBox="0 0 60 36">
-        <g v-if="language === 'sv'"><path fill="#006aa7" d="M0 0h60v36H0z"/><path fill="#fecc02" d="M18 0h7v36h-7zM0 15h60v7H0z"/></g>
-        <g v-else-if="language === 'de'"><path d="M0 0h60v12H0z"/><path fill="#d00" d="M0 12h60v12H0z"/><path fill="#ffce00" d="M0 24h60v12H0z"/></g>
-        <g v-else><path fill="#012169" d="M0 0h60v36H0z"/><path stroke="white" stroke-width="7" d="m0 0 60 36m0-36L0 36"/><path stroke="#c8102e" stroke-width="2.5" d="m0 0 60 36m0-36L0 36"/><path stroke="white" stroke-width="12" d="M30 0v36M0 18h60"/><path stroke="#c8102e" stroke-width="7" d="M30 0v36M0 18h60"/></g>
-      </svg>
-      <span aria-hidden="true">⌄</span>
-      <select v-model="language" :aria-label="t.language"><option v-for="(name, code) in names" :key="code" :lang="code" :value="code">{{ name }}</option></select>
-    </label>
+    <div class="footer-actions">
+      <label class="language" :title="t.language + ' · ' + names[language]">
+        <svg aria-hidden="true" viewBox="0 0 60 36">
+          <g v-if="language === 'sv'"><path fill="#006aa7" d="M0 0h60v36H0z"/><path fill="#fecc02" d="M18 0h7v36h-7zM0 15h60v7H0z"/></g>
+          <g v-else-if="language === 'de'"><path d="M0 0h60v12H0z"/><path fill="#d00" d="M0 12h60v12H0z"/><path fill="#ffce00" d="M0 24h60v12H0z"/></g>
+          <g v-else><path fill="#012169" d="M0 0h60v36H0z"/><path stroke="white" stroke-width="7" d="m0 0 60 36m0-36L0 36"/><path stroke="#c8102e" stroke-width="2.5" d="m0 0 60 36m0-36L0 36"/><path stroke="white" stroke-width="12" d="M30 0v36M0 18h60"/><path stroke="#c8102e" stroke-width="7" d="M30 0v36M0 18h60"/></g>
+        </svg>
+        <span aria-hidden="true">⌄</span>
+        <select v-model="language" :aria-label="t.language"><option v-for="(name, code) in names" :key="code" :lang="code" :value="code">{{ name }}</option></select>
+      </label>
+      <InfoPanel :label="t.about" :description="t.description" @error="dialogError = $event" />
+    </div>
   </footer>
 </template>
