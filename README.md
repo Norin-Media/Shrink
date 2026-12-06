@@ -4,6 +4,8 @@ Shrink by [Norin Media](https://norin.media/) converts videos into web-ready MP4
 
 **[Download Shrink for Windows, macOS or Linux](https://github.com/Norin-Media/Shrink/releases/latest)**
 
+![Shrink in English with the video drop area and Balanced quality selected](docs/screenshot.png)
+
 | Platform | Package |
 | --- | --- |
 | Windows x64 | Setup executable |
