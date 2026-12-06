@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { open } from '@tauri-apps/plugin-dialog'
+import { version } from '../package.json'
 import InfoPanel from './InfoPanel.vue'
 import { messages, names, type Language, type Message } from './language'
 
@@ -11,6 +12,9 @@ function remember(key: string, value: string) { try { localStorage.setItem('shri
 const stored = read('language')
 const language = ref<Language>(stored === 'de' || stored === 'sv' ? stored : 'en')
 const t = computed(() => messages[language.value])
+type Quality = 'balanced' | 'low'
+const quality = ref<Quality>(read('quality') === 'low' ? 'low' : 'balanced')
+watch(quality, value => remember('quality', value))
 const folder = ref(read('folder') ?? '')
 watch(language, v => { document.documentElement.lang = v; remember('language', v) }, { immediate: true })
 watch(folder, v => remember('folder', v))
@@ -20,7 +24,7 @@ function size(bytes: number) {
 }
 interface Result { path: string; inputBytes: number; outputBytes: number }
 type Stage = 'waiting' | 'encoding' | 'verifying' | 'saved' | 'error'
-interface Row { id: number; path: string; folder: string; stage: Stage; percent?: number; output?: Result; reason?: Message; detail?: string }
+interface Row { id: number; path: string; folder: string; quality: Quality; stage: Stage; percent?: number; output?: Result; reason?: Message; detail?: string }
 const rows = ref<Row[]>([])
 const drag = ref(false)
 const dialogError = ref('')
@@ -30,7 +34,7 @@ let unlisten: (() => void) | undefined
 const finished = computed(() => rows.value.some(r => r.stage === 'saved' || r.stage === 'error'))
 function clearFinished() { rows.value = rows.value.filter(r => r.stage !== 'saved' && r.stage !== 'error') }
 function add(paths: string[]) {
-  for (const path of paths) rows.value.push({ id: ++next, path, folder: folder.value, stage: 'waiting' })
+  for (const path of paths) rows.value.push({ id: ++next, path, folder: folder.value, quality: quality.value, stage: 'waiting' })
   void drain()
 }
 async function drain() {
@@ -47,7 +51,7 @@ async function drain() {
         current.percent = p.percent ?? undefined
       }
       try {
-        current.output = await invoke<Result>('compress', { input: current.path, folder: current.folder || null, progress: channel })
+        current.output = await invoke<Result>('compress', { input: current.path, folder: current.folder || null, quality: current.quality, progress: channel })
         current.stage = 'saved'
       } catch (err) {
         const [code, ...detail] = String(err).split('\n')
@@ -72,6 +76,9 @@ async function chooseFolder() {
     const selected = await open({ directory: true, title: t.value.choose, defaultPath: folder.value || undefined })
     if (selected) folder.value = selected
   } catch (err) { dialogError.value = String(err) }
+}
+async function visit(url: string) {
+  try { await invoke('open_website', { url }) } catch (err) { dialogError.value = String(err) }
 }
 async function reveal(path: string) {
   try { await invoke('reveal', { path }) } catch (err) { dialogError.value = String(err) }
@@ -114,6 +121,13 @@ onUnmounted(() => unlisten?.())
       <button v-if="folder" class="reset" :aria-label="t.reset" :title="t.reset" @click="folder = ''">×</button>
     </div>
     <div class="footer-actions">
+      <label class="quality">
+        <span>{{ t.quality }}</span>
+        <select v-model="quality">
+          <option value="balanced">{{ t.balanced }} · 1080p</option>
+          <option value="low">{{ t.low }} · 720p</option>
+        </select>
+      </label>
       <label class="language" :title="t.language + ' · ' + names[language]">
         <svg aria-hidden="true" viewBox="0 0 60 36">
           <g v-if="language === 'sv'"><path fill="#006aa7" d="M0 0h60v36H0z"/><path fill="#fecc02" d="M18 0h7v36h-7zM0 15h60v7H0z"/></g>
@@ -123,7 +137,7 @@ onUnmounted(() => unlisten?.())
         <span aria-hidden="true">⌄</span>
         <select v-model="language" :aria-label="t.language"><option v-for="(name, code) in names" :key="code" :lang="code" :value="code">{{ name }}</option></select>
       </label>
-      <InfoPanel :label="t.about" :description="t.description" @error="dialogError = $event" />
+      <InfoPanel product="Shrink" :version="version" :label="t.about" :description="t.description" @visit="visit" />
     </div>
   </footer>
 </template>

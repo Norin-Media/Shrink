@@ -2,7 +2,7 @@
 
 mod encoder;
 
-use encoder::{encode, Encoded, Progress, Tools};
+use encoder::{encode, Encoded, Progress, Quality, Tools};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -28,6 +28,7 @@ async fn compress(
     window: tauri::Window,
     input: PathBuf,
     folder: Option<PathBuf>,
+    quality: Option<Quality>,
     progress: Channel<Progress>,
 ) -> Result<Encoded, String> {
     let state = window.state::<Mutex<Job>>();
@@ -42,9 +43,16 @@ async fn compress(
     let result = tauri::async_runtime::spawn_blocking(move || {
         let executable = std::env::current_exe().map_err(|_| "tools")?;
         let tools = Tools::beside(&executable)?;
-        encode(&tools, &input, folder.as_deref(), &closing, |p| {
-            let _ = progress.send(p);
-        })
+        encode(
+            &tools,
+            &input,
+            folder.as_deref(),
+            quality.unwrap_or_default(),
+            &closing,
+            |p| {
+                let _ = progress.send(p);
+            },
+        )
     })
     .await
     .unwrap_or_else(|_| Err("encode".into()));
@@ -59,8 +67,16 @@ async fn compress(
 }
 
 #[tauri::command]
-fn open_webbproffs() -> Result<(), String> {
-    tauri_plugin_opener::open_url("https://webbproffs.se", None::<&str>).map_err(|e| e.to_string())
+fn open_website(url: String) -> Result<(), String> {
+    match url.as_str() {
+        "https://norin.media/"
+        | "https://jpro.studio/"
+        | "https://webbproffs.se/"
+        | "https://github.com/Norin-Media/Shrink" => {
+            tauri_plugin_opener::open_url(url, None::<&str>).map_err(|e| e.to_string())
+        }
+        _ => Err("Unknown website".into()),
+    }
 }
 
 #[tauri::command]
@@ -82,7 +98,7 @@ fn main() {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![compress, reveal, open_webbproffs])
+        .invoke_handler(tauri::generate_handler![compress, reveal, open_website])
         .build(tauri::generate_context!())
         .expect("failed to start Shrink")
         .run(|app, event| {

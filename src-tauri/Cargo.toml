@@ -1,8 +1,8 @@
 [package]
 name = "shrink"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
-authors = ["Webbproffs"]
+authors = ["Norin Media"]
 description = "Local video compression for the web"
 
 [workspace]

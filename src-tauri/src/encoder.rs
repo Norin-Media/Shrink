@@ -169,7 +169,24 @@ fn run(
     Ok(())
 }
 
-const FILTER: &str = "fps=30,scale=w='min(iw,if(gte(dar,1),1920,1080))':h='min(ih,if(gte(dar,1),1080,1920))':force_original_aspect_ratio=decrease:force_divisible_by=2:reset_sar=1:flags=lanczos";
+#[derive(Clone, Copy, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Quality {
+    #[default]
+    Balanced,
+    Low,
+}
+
+impl Quality {
+    fn settings(self) -> (String, &'static str) {
+        let (long, short, crf) = match self {
+            Self::Balanced => (1920, 1080, "25"),
+            Self::Low => (1280, 720, "28"),
+        };
+        let filter = format!("fps=30,scale=w='min(iw,if(gte(dar,1),{long},{short}))':h='min(ih,if(gte(dar,1),{short},{long}))':force_original_aspect_ratio=decrease:force_divisible_by=2:reset_sar=1:flags=lanczos");
+        (filter, crf)
+    }
+}
 
 // Walk MP4 top-level boxes until the movie header or the media data appears.
 fn faststart(path: &Path) -> bool {
@@ -210,6 +227,7 @@ pub fn encode(
     tools: &Tools,
     input: &Path,
     destination: Option<&Path>,
+    quality: Quality,
     closing: &AtomicBool,
     notify: impl Fn(Progress) + Sync,
 ) -> Result<Encoded, String> {
@@ -232,6 +250,7 @@ pub fn encode(
         .suffix(".mp4")
         .tempfile_in(dir)
         .map_err(|e| format!("save\n{e}"))?;
+    let (filter, crf) = quality.settings();
     let mut cmd = command(&tools.ffmpeg);
     cmd.args([
         "-nostdin",
@@ -258,7 +277,7 @@ pub fn encode(
         "-map_chapters",
         "-1",
         "-vf",
-        FILTER,
+        &filter,
         "-c:v",
         "libx264",
         "-pix_fmt",
@@ -278,7 +297,7 @@ pub fn encode(
         "-preset",
         "slow",
         "-crf",
-        "25",
+        crf,
         "-c:a",
         "aac",
         "-b:a",
