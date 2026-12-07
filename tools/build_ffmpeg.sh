@@ -41,6 +41,7 @@ if [[ -n ${SHRINK_MEDIA_SOURCE_ARCHIVE:-} ]]; then
   cp "$root/tools/build_ffmpeg.sh" source-kit/tools/
   cp "$scratch/licenses/REVISIONS.txt" source-kit/
   cp "$root/tools/media-build.md" source-kit/README.md
+  cp "$root/tools/media-build.md" source-kit/tools/
   tar -czf "$SHRINK_MEDIA_SOURCE_ARCHIVE" -C source-kit .
 fi
 
