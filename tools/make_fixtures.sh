@@ -17,7 +17,9 @@ done
 mkdir -p formats
 clip 320x180 "${audio[@]}" -c:v libx264 -c:a aac formats/camera.mp4
 clip 320x180 -c:v libx265 -threads 2 -x265-params 'pools=2:log-level=error' -tag:v hvc1 phone.mov
-ffmpeg -nostdin -v error -y -i phone.mov -c copy -metadata:s:v:0 rotate=90 formats/phone.mov
+ffmpeg -nostdin -v error -y -display_rotation:v:0 90 -i phone.mov -c copy formats/phone.mov
+rotation=$(ffprobe -v error -select_streams v:0 -show_entries stream_side_data=rotation -of default=nw=1:nk=1 formats/phone.mov)
+[[ "$rotation" == 90 ]]
 clip 320x180 "${audio[@]}" -c:v prores_ks -threads 2 -c:a pcm_s24le formats/studio.mov
 clip 320x180 "${audio[@]}" -c:v libvpx-vp9 -threads 2 -c:a libopus formats/browser.webm
 clip 320x180 -c:v libaom-av1 -cpu-used 8 -threads 2 formats/av1.mkv
