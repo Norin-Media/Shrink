@@ -20,7 +20,7 @@ Balanced (default) fits videos within 1920 × 1080 in landscape or 1080 × 1920 
 
 ## Build from source
 
-Install Rust stable, Node.js 22.12 or newer, Python 3.9 or newer, and the [Tauri platform prerequisites](https://v2.tauri.app/start/prerequisites/). Run these commands from the project directory.
+Install Rust stable, Node.js 22.12 or newer, Python 3.9 or newer, the [Tauri platform prerequisites](https://v2.tauri.app/start/prerequisites/) and the [media build tools](tools/media-build.md). Windows developers build the two media programs in WSL with MinGW-w64. Run these commands from the project directory.
 
 ```sh
 npm ci
@@ -28,4 +28,4 @@ python tools/prepare_ffmpeg.py
 npm run tauri -- build --ci -- --locked
 ```
 
-The build script verifies the pinned FFmpeg package against its SHA-256 digest. The GitHub Actions workflow verifies the installers using generated videos with and without sound.
+The build compiles FFmpeg, x264, dav1d and zlib from pinned source revisions. The bundled tools read formats including MP4, MOV, MKV, WebM, AVI, MPEG-TS, WMV, MXF, 3GP and Ogg video. Both profiles write H.264 video with AAC when the input has audio. Each platform's package is tested with generated camera, editing and web formats. The [corresponding media sources](https://github.com/Norin-Media/Shrink/releases/download/v1.0.2/Shrink-1.0.2-media-sources.tar.gz) are included with the release.

@@ -5,14 +5,73 @@ permissions:
   contents: read
 
 jobs:
-  desktop:
+  fixtures:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: bash tools/make_fixtures.sh "$RUNNER_TEMP/fixtures"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: test-videos
+          path: ${{ runner.temp }}/fixtures
+          retention-days: 2
+
+  media:
+    name: Build media tools for ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, package: macOS-arm64, files: "src-tauri/target/release/bundle/dmg/*.dmg" }
-          - { os: ubuntu-22.04, package: Linux-x64, files: "src-tauri/target/release/bundle/deb/*.deb\nsrc-tauri/target/release/bundle/rpm/*.rpm" }
-          - { os: windows-2022, package: Windows-x64, files: "src-tauri/target/release/bundle/nsis/*.exe" }
+          - { os: ubuntu-22.04, target: linux-x64 }
+          - { os: ubuntu-22.04, target: windows-x64 }
+          - { os: macos-15, target: macos-arm64 }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Linux media build tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y nasm meson ninja-build pkg-config
+          if [[ "${{ matrix.target }}" == windows-x64 ]]; then sudo apt-get install -y gcc-mingw-w64-x86-64; fi
+      - name: Install macOS media build tools
+        if: runner.os == 'macOS'
+        run: brew install nasm meson ninja pkgconf
+      - name: Compile and archive the tools
+        shell: bash
+        run: |
+          if [[ "${{ matrix.target }}" == linux-x64 ]]; then export SHRINK_MEDIA_SOURCE_ARCHIVE="$RUNNER_TEMP/Shrink-1.0.2-media-sources.tar.gz"; fi
+          bash tools/build_ffmpeg.sh "${{ matrix.target }}"
+          tar -czf "$RUNNER_TEMP/media-tools.tar.gz" -C src-tauri binaries notices
+      - uses: actions/upload-artifact@v6
+        with:
+          name: tools-${{ matrix.target }}
+          path: ${{ runner.temp }}/media-tools.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v6
+        if: matrix.target == 'linux-x64'
+        with:
+          name: Shrink-media-sources
+          path: ${{ runner.temp }}/Shrink-1.0.2-media-sources.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+  desktop:
+    needs: [media, fixtures]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, target: macos-arm64, package: macOS-arm64, files: "src-tauri/target/release/bundle/dmg/*.dmg" }
+          - { os: ubuntu-22.04, target: linux-x64, package: Linux-x64, files: "src-tauri/target/release/bundle/deb/*.deb\nsrc-tauri/target/release/bundle/rpm/*.rpm" }
+          - { os: windows-2022, target: windows-x64, package: Windows-x64, files: "src-tauri/target/release/bundle/nsis/*.exe" }
     name: ${{ matrix.package }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -23,9 +82,14 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - uses: actions/setup-python@v6
+      - uses: actions/download-artifact@v6
         with:
-          python-version: '3.12'
+          name: tools-${{ matrix.target }}
+          path: .cache/built-media
+      - uses: actions/download-artifact@v6
+        with:
+          name: test-videos
+          path: src-tauri/target/test-videos
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |
@@ -37,7 +101,7 @@ jobs:
           rustup update stable --no-self-update
           rustup default stable
           npm ci
-          python tools/prepare_ffmpeg.py
+          tar -xzf .cache/built-media/media-tools.tar.gz -C src-tauri
           npm run tauri -- build --ci -- --locked
       - name: Start the mounted Mac app and test its sidecars
         if: runner.os == 'macOS'

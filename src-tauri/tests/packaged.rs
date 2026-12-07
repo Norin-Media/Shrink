@@ -21,6 +21,7 @@ fn packaged_encoder_handles_audio_silent_video_and_duplicate_names() {
         });
     let tools = Tools::beside(&bin.join("shrink")).expect("packaged FFmpeg and FFprobe");
     let scratch = tempfile::tempdir().unwrap();
+    let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/test-videos");
     let folder = scratch.path().join("Web videos");
     std::fs::create_dir(&folder).unwrap();
     let cancel = AtomicBool::new(false);
@@ -30,25 +31,11 @@ fn packaged_encoder_handles_audio_silent_video_and_duplicate_names() {
         } else {
             "Stummfilm.mov"
         });
-        let mut make = Command::new(&tools.ffmpeg);
-        make.args([
-            "-nostdin",
-            "-v",
-            "error",
-            "-f",
-            "lavfi",
-            "-i",
-            "testsrc2=size=100x180:rate=60",
-        ]);
-        if audio {
-            make.args(["-f", "lavfi", "-i", "sine=frequency=400", "-c:a", "aac"]);
-        }
-        assert!(make
-            .args(["-t", "1", "-c:v", "mpeg4"])
-            .arg(&input)
-            .status()
-            .unwrap()
-            .success());
+        std::fs::copy(
+            fixtures.join(if audio { "audio.mov" } else { "silent.mov" }),
+            &input,
+        )
+        .expect("generate the sample videos with tools/make_fixtures.sh");
         let original = std::fs::read(&input).unwrap();
         let dest = audio.then_some(folder.as_path());
         let result = encode(&tools, &input, dest, Quality::Balanced, &cancel, |_| {}).unwrap();
@@ -112,25 +99,7 @@ fn packaged_encoder_handles_audio_silent_video_and_duplicate_names() {
         ("2048x1152", (1920, 1080), (1280, 720)),
         ("1152x2048", (1080, 1920), (720, 1280)),
     ] {
-        let input = scratch.path().join(format!("scene-{size}.mp4"));
-        assert!(Command::new(&tools.ffmpeg)
-            .args([
-                "-nostdin",
-                "-v",
-                "error",
-                "-f",
-                "lavfi",
-                "-i",
-                &format!("testsrc2=size={size}:rate=30"),
-                "-frames:v",
-                "8",
-                "-c:v",
-                "mpeg4"
-            ])
-            .arg(&input)
-            .status()
-            .unwrap()
-            .success());
+        let input = fixtures.join(format!("scene-{size}.mp4"));
         for (quality, (width, height)) in [(Quality::Balanced, balanced), (Quality::Low, low)] {
             let output = encode(&tools, &input, None, quality, &cancel, |_| {}).unwrap();
             let out = Command::new(&tools.ffprobe)
@@ -153,6 +122,47 @@ fn packaged_encoder_handles_audio_silent_video_and_duplicate_names() {
                 format!("{width},{height}")
             );
         }
+    }
+    let cases: &[(&str, bool)] = &[
+        ("camera.mp4", true),
+        ("phone.mov", false),
+        ("studio.mov", true),
+        ("browser.webm", true),
+        ("av1.mkv", false),
+        ("archive.avi", true),
+        ("broadcast.mpg", true),
+        ("camcorder.mts", true),
+        ("windows.wmv", true),
+        ("mobile.3gp", true),
+        ("edit.mxf", true),
+        ("ogg.ogv", true),
+    ];
+    for &(name, has_audio) in cases {
+        let input = fixtures.join("formats").join(name);
+        for quality in [Quality::Low, Quality::Balanced] {
+            let result = encode(&tools, &input, Some(&folder), quality, &cancel, |_| {})
+                .unwrap_or_else(|err| panic!("Could not convert {name}: {err}"));
+            let probe = Command::new(&tools.ffprobe)
+                .args(["-v", "error", "-show_streams", "-of", "json"])
+                .arg(result.path)
+                .output()
+                .unwrap();
+            assert!(probe.status.success());
+            let info: serde_json::Value = serde_json::from_slice(&probe.stdout).unwrap();
+            let streams = info["streams"].as_array().unwrap();
+            assert_eq!(streams.len(), if has_audio { 2 } else { 1 }, "{name}");
+            assert_eq!(streams[0]["codec_name"], "h264", "{name}");
+            if has_audio {
+                assert_eq!(streams[1]["codec_name"], "aac", "{name}");
+            }
+            if name == "phone.mov" {
+                assert_eq!(
+                    (streams[0]["width"].as_u64(), streams[0]["height"].as_u64()),
+                    (Some(180), Some(320))
+                );
+            }
+        }
+        println!("Verified both profiles for {name}");
     }
     let bad = scratch.path().join("damaged.mp4");
     std::fs::write(&bad, b"not video").unwrap();
