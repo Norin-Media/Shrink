@@ -33,9 +33,13 @@
       "binaries/shrink-ffmpeg",
       "binaries/shrink-ffprobe"
     ],
-    "resources": [
-      "notices/"
-    ],
+    "resources": {
+      "notices/": "notices/",
+      "../LICENSE": "notices/app/LICENSE",
+      "../LICENSE-MIT": "notices/app/LICENSE-MIT",
+      "../LICENSE-APACHE": "notices/app/LICENSE-APACHE",
+      "../THIRD-PARTY-NOTICES.md": "notices/app/THIRD-PARTY-NOTICES.md"
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

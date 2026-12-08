@@ -49,11 +49,8 @@ Use the returned `id` as `JOB_ID`. A completed job includes the saved path and f
 
 For headless HTTP, launch the installed executable with `--api --root FOLDER` and optionally `--port PORT`. Read the first stdout line for the JSON address and token. Keep stdin open for the lifetime of the server. For MCP, use `--mcp --root FOLDER`.
 
-
 ## License
 
-Shrink by Norin Media is released under the Apache License 2.0; see [LICENSE](LICENSE).
+You may use the original Shrink application code under either the [MIT License](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE), at your choice (`MIT OR Apache-2.0`).
 
-The installer also contains FFmpeg and FFprobe built with x264. Those are separate programs
-under the GNU GPL and keep their own licenses; their notices and the corresponding source are
-described in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Shrink bundles FFmpeg and FFprobe with x264 under GPL-2.0-or-later. The third-party notices list the bundled media components, their licenses and the corresponding source archive. [Third-party notices](THIRD-PARTY-NOTICES.md).

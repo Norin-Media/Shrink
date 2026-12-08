@@ -1,35 +1,15 @@
-# Third-party notices — Shrink
+# Third-party notices for Shrink
 
-Shrink by Norin Media is licensed under the Apache License 2.0 (see LICENSE). The installers
-bundle separate media programs whose licenses differ from Shrink's own.
+Norin Media licenses the original Shrink application code under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your choice. The installer also distributes third-party software under its own terms.
 
-## FFmpeg and FFprobe
+## FFmpeg, FFprobe and x264
 
-The bundled FFmpeg and FFprobe are built from pinned FFmpeg sources with `--enable-gpl` and
-x264 support, so those binaries are distributed under the GNU General Public License,
-version 3. FFmpeg is Copyright (c) 2000-2026 the FFmpeg developers, https://ffmpeg.org/.
+Shrink starts FFmpeg and FFprobe as separate local executables. Both are built with `--enable-gpl` and link the x264 library for H.264 support. The bundled executables and x264 are licensed under the GNU General Public License, version 2 or any later version (`GPL-2.0-or-later`). [FFmpeg licensing](https://ffmpeg.org/legal.html) · [GNU GPL version 2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
 
-- License: GNU GPL v3 — https://www.gnu.org/licenses/gpl-3.0.html
-- Corresponding source: the `Shrink-<version>-media-sources.tar.gz` asset attached to each
-  GitHub release, plus the build recipe in `tools/build_ffmpeg.sh` and `tools/media-build.md`.
-- FFmpeg's own license and configuration details: https://ffmpeg.org/legal.html
+When redistributing these binaries, include their copyright and license notices and provide the corresponding source as required by the GPL. Each release provides a matching media source archive alongside the installers. It contains the exact source revisions and build script for the distributed media tools. [Shrink 1.0.3 media sources](https://github.com/Norin-Media/Shrink/releases/download/v1.0.3/Shrink-1.0.3-media-sources.tar.gz) · [Build instructions](https://github.com/Norin-Media/Shrink/blob/v1.0.3/tools/media-build.md).
 
-## x264
+## Other components
 
-The bundled x264 is licensed under the GNU GPL, version 2. Copyright (c) 2003-2026 x264
-project contributors, https://www.videolan.org/developers/x264.html. Source is included in the
-media sources archive described above.
+The media tools include the dav1d AV1 decoder under the BSD 2-Clause License and zlib under the zlib License. The installer’s `notices/` directory includes the upstream license texts, copyright notices and source revisions. The corresponding source archive includes both libraries.
 
-## dav1d
-
-The bundled dav1d decoder is licensed under the BSD 2-Clause License. Copyright (c) 2018-2026,
-VideoLAN and dav1d authors, https://code.videolan.org/videolan/dav1d.
-
-## zlib
-
-The bundled zlib is licensed under the zlib License. Copyright (c) 1995-2026 Jean-loup Gailly
-and Mark Adler, https://zlib.net/.
-
-## Application framework
-
-Shrink is built with Tauri, licensed under MIT or Apache-2.0, https://tauri.app/.
+Shrink uses the Tauri application framework under MIT or Apache-2.0. [Tauri licenses](https://github.com/tauri-apps/tauri#licenses).
