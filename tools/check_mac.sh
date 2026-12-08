@@ -34,4 +34,5 @@ for _ in 0..<30 {
 }
 exit(1)
 SWIFT
+python3 tools/check_automation.py "$bin/shrink" src-tauri/target/test-videos/formats/camera.mp4
 SHRINK_TEST_BIN_DIR="$bin" cargo test --locked --release --manifest-path src-tauri/Cargo.toml --test packaged -- --nocapture

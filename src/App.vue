@@ -4,6 +4,7 @@ import { Channel, invoke } from '@tauri-apps/api/core'
 import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { open } from '@tauri-apps/plugin-dialog'
 import { version } from '../package.json'
+import AutomationDialog from './AutomationDialog.vue'
 import InfoPanel from './InfoPanel.vue'
 import { messages, names, type Language, type Message } from './language'
 
@@ -128,6 +129,7 @@ onUnmounted(() => unlisten?.())
           <option value="low">{{ t.low }} · 720p</option>
         </select>
       </label>
+      <AutomationDialog product="Shrink" :language="language" />
       <label class="language" :title="t.language + ' · ' + names[language]">
         <svg aria-hidden="true" viewBox="0 0 60 36">
           <g v-if="language === 'sv'"><path fill="#006aa7" d="M0 0h60v36H0z"/><path fill="#fecc02" d="M18 0h7v36h-7zM0 15h60v7H0z"/></g>

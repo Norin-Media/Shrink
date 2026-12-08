@@ -1,6 +1,6 @@
 # Shrink media tools
 
-Shrink ships FFmpeg and FFprobe as standalone programs built with FFmpeg, x264, dav1d and zlib. The installer includes the upstream license texts and source revisions. The exact source trees and build script are available in [the media source archive](https://github.com/Norin-Media/Shrink/releases/download/v1.0.2/Shrink-1.0.2-media-sources.tar.gz).
+Shrink ships FFmpeg and FFprobe as standalone programs built with FFmpeg, x264, dav1d and zlib. The installer includes the upstream license texts and source revisions. The exact source trees and build script are available in [the media source archive](https://github.com/Norin-Media/Shrink/releases/download/v1.0.3/Shrink-1.0.3-media-sources.tar.gz).
 
 Build on x86-64 Linux for Linux and Windows, or on Apple Silicon for macOS. Install a C compiler, Git, Make, pkg-config, Meson, Ninja and NASM. For Windows, install the x86-64 MinGW-w64 GCC toolchain on the Linux build host. The macOS deployment target is 14.0.
 

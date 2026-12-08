@@ -28,4 +28,23 @@ python tools/prepare_ffmpeg.py
 npm run tauri -- build --ci -- --locked
 ```
 
-The build compiles FFmpeg, x264, dav1d and zlib from pinned source revisions. The bundled tools read formats including MP4, MOV, MKV, WebM, AVI, MPEG-TS, WMV, MXF, 3GP and Ogg video. Both profiles write H.264 video with AAC when the input has audio. Each platform's package is tested with generated camera, editing and web formats. The [corresponding media sources](https://github.com/Norin-Media/Shrink/releases/download/v1.0.2/Shrink-1.0.2-media-sources.tar.gz) are included with the release.
+The build compiles FFmpeg, x264, dav1d and zlib from pinned source revisions. The bundled tools read formats including MP4, MOV, MKV, WebM, AVI, MPEG-TS, WMV, MXF, 3GP and Ogg video. Both profiles write H.264 video with AAC when the input has audio. Each platform's package is tested with generated camera, editing and web formats. The [corresponding media sources](https://github.com/Norin-Media/Shrink/releases/download/v1.0.3/Shrink-1.0.3-media-sources.tar.gz) are included with the release.
+
+## Local API and MCP
+
+Open **API/MCP** next to the language flag and choose a workspace folder. For an AI client, select **Copy MCP configuration**, paste it into the client's MCP server settings and reconnect. Clients with a form can use the generated command and arguments directly. The client launches Shrink over standard input/output and can work with the desktop window closed.
+
+The tools are `shrink_compress`, `shrink_job_status` and `shrink_cancel_job`. Pass `input` and optionally `output_dir`. Both paths must resolve inside the workspace. Relative paths start at its root. The destination defaults to the input folder and existing files are preserved.
+Shrink accepts `quality` as `balanced` (default) or `low`. Automation reads self-contained media files, including MP4, MOV, MKV, WebM, AVI, WMV, MXF and MPEG transport streams.
+
+For a script, expand **Local HTTP API** in the dialog, start it and copy the address and access key. Each session has its own key and listens on IPv4 loopback. Set `API_URL` and `API_KEY` to those values. For example, in a POSIX shell:
+
+```sh
+curl -X POST "$API_URL/v1/compressions" -H "Authorization: Bearer $API_KEY" \
+  -H 'Content-Type: application/json' -d '{"input":"film.mov"}'
+curl "$API_URL/v1/jobs/$JOB_ID" -H "Authorization: Bearer $API_KEY"
+```
+
+Use the returned `id` as `JOB_ID`. A completed job includes the saved path and file size. To cancel a job, send `DELETE /v1/jobs/{id}`. Each server processes one job at a time and retains the latest 64 statuses in memory. A busy HTTP server returns 409. Stop the API in the dialog or close the app to end the session.
+
+For headless HTTP, launch the installed executable with `--api --root FOLDER` and optionally `--port PORT`. Read the first stdout line for the JSON address and token. Keep stdin open for the lifetime of the server. For MCP, use `--mcp --root FOLDER`.

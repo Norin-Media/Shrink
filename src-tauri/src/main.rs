@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod encoder;
+mod automation;
+mod automation_product;
 
 use encoder::{encode, Encoded, Progress, Quality, Tools};
 use std::path::PathBuf;
@@ -85,7 +87,9 @@ fn reveal(path: PathBuf) -> Result<(), String> {
 }
 
 fn main() {
+    automation::run_if_requested();
     tauri::Builder::default()
+        .manage(automation::Api::default())
         .manage(Mutex::new(Job::default()))
         .plugin(tauri_plugin_dialog::init())
         .on_window_event(|window, event| {
@@ -98,7 +102,7 @@ fn main() {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![compress, reveal, open_website])
+        .invoke_handler(tauri::generate_handler![compress, reveal, open_website, automation::mcp_config, automation::start_api, automation::stop_api, automation::api_connection])
         .build(tauri::generate_context!())
         .expect("failed to start Shrink")
         .run(|app, event| {

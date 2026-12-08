@@ -11,15 +11,31 @@ use tempfile::Builder;
 pub struct Tools {
     pub ffmpeg: PathBuf,
     pub ffprobe: PathBuf,
+    standalone_inputs: bool,
 }
 
 impl Tools {
+    pub fn for_automation(exe: &Path) -> Result<Self,String> {
+        let mut tools = Self::beside(exe)?;
+        tools.standalone_inputs = true;
+        Ok(tools)
+    }
+
+    // Limit automated callers to self-contained media containers. Playlists
+    // and scripts can otherwise refer to additional files outside the workspace.
+    fn input_options(&self, command: &mut Command) {
+        if self.standalone_inputs {
+            command.args(["-format_whitelist", "mov,matroska,webm,avi,mpeg,mpegts,asf,mxf,ogg,flv,h264,hevc,av1,ivf"]);
+        }
+    }
+
     pub fn beside(exe: &Path) -> Result<Self, String> {
         let dir = exe.parent().ok_or("tools")?;
         let tool = |name| dir.join(format!("shrink-{name}{}", std::env::consts::EXE_SUFFIX));
         let result = Self {
             ffmpeg: tool("ffmpeg"),
             ffprobe: tool("ffprobe"),
+            standalone_inputs: false,
         };
         if result.ffmpeg.is_file() && result.ffprobe.is_file() {
             Ok(result)
@@ -101,7 +117,9 @@ impl Media {
 }
 
 fn probe(tools: &Tools, path: &Path) -> Result<Media, String> {
-    let out = command(&tools.ffprobe).args(["-v", "error", "-protocol_whitelist", "file,pipe",
+    let mut cmd = command(&tools.ffprobe);
+    tools.input_options(&mut cmd);
+    let out = cmd.args(["-v", "error", "-protocol_whitelist", "file,pipe",
         "-show_entries", "format=format_name,duration:stream=index,codec_type,codec_name,pix_fmt,avg_frame_rate:stream_disposition=attached_pic",
         "-of", "json", "-i"]).arg(path).output().map_err(|e| format!("tools\n{e}"))?;
     if !out.status.success() {
@@ -169,7 +187,7 @@ fn run(
     Ok(())
 }
 
-#[derive(Clone, Copy, Default, Deserialize)]
+#[derive(Clone, Copy, Default, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Quality {
     #[default]
@@ -252,6 +270,7 @@ pub fn encode(
         .map_err(|e| format!("save\n{e}"))?;
     let (filter, crf) = quality.settings();
     let mut cmd = command(&tools.ffmpeg);
+    tools.input_options(&mut cmd);
     cmd.args([
         "-nostdin",
         "-hide_banner",
